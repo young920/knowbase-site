@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowbase — 把来源变成可检索、可溯源、可产出的知识库</title>
+<meta name="description" content="Knowbase 是本地优先的知识库:收集网页、文件、音视频、Git 仓库,提问带引用核对,一键产出摘要、思维导图、报告与排版成品。">
+<style>
+  :root {
+    --paper: #faf8f4;
+    --card: #fffdf9;
+    --ink: #262421;
+    --muted: #6b6257;
+    --hairline: #e7e1d6;
+    --brass: #f2c45a;
+    --bronze-from: #a5824c;
+    --bronze-to: #795125;
+    --dark: #1c1917;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; }
+
+  /* 顶栏 */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250, 248, 244, .88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .nav { display: flex; align-items: center; gap: 10px; height: 60px; }
+  .nav img { width: 26px; height: 26px; object-fit: contain; }
+  .nav .name { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
+  .nav .spacer { flex: 1; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--hairline);
+    color: var(--ink); background: var(--card);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(38,36,33,.08); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--brass), #e5b03e);
+    border-color: transparent; color: #2b230f;
+  }
+
+  /* Hero */
+  .hero { text-align: center; padding: 88px 0 56px; }
+  .hero img.mark { width: 84px; height: 84px; object-fit: contain; }
+  .hero h1 { font-size: 44px; font-weight: 800; letter-spacing: .5px; margin: 18px 0 6px; }
+  .hero .tag {
+    font-size: 21px; font-weight: 600;
+    background: linear-gradient(120deg, var(--bronze-from), var(--bronze-to));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.sub { max-width: 620px; margin: 18px auto 30px; color: var(--muted); font-size: 16px; }
+  .hero .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero .shot {
+    margin-top: 56px;
+    border: 1px solid var(--hairline); border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(38,36,33,.12);
+    overflow: hidden;
+  }
+  .hero .shot img { display: block; width: 100%; }
+
+  /* 区块 */
+  section { padding: 72px 0; }
+  .sec-title { text-align: center; font-size: 28px; font-weight: 750; }
+  .sec-sub { text-align: center; color: var(--muted); margin: 10px auto 44px; max-width: 560px; font-size: 15px; }
+
+  /* 功能卡 */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } }
+  .card {
+    background: var(--card); border: 1px solid var(--hairline);
+    border-radius: 13px; padding: 22px;
+  }
+  .card .ic { font-size: 22px; }
+  .card h3 { font-size: 16.5px; margin: 10px 0 6px; }
+  .card p { color: var(--muted); font-size: 14px; }
+
+  /* 来源 chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 760px; margin: 0 auto; }
+  .chip {
+    padding: 7px 15px; border-radius: 999px; font-size: 13.5px;
+    background: var(--card); border: 1px solid var(--hairline); color: var(--ink);
+  }
+
+  /* 截图双联 */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
+  .duo figure {
+    border: 1px solid var(--hairline); border-radius: 13px; overflow: hidden; background: var(--card);
+  }
+  .duo img { display: block; width: 100%; }
+  .duo figcaption { padding: 12px 16px; font-size: 13.5px; color: var(--muted); }
+
+  /* 安装步骤 */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    background: var(--card); border: 1px solid var(--hairline); border-radius: 13px; padding: 22px;
+    position: relative;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--brass), #e5b03e);
+    color: #2b230f; font-weight: 700; font-size: 15px; margin-bottom: 12px;
+  }
+  .step h3 { font-size: 16px; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: 14px; }
+  .step code {
+    background: var(--paper); border: 1px solid var(--hairline);
+    padding: 1px 7px; border-radius: 6px; font-size: 13px;
+  }
+
+  /* 底部 CTA + footer */
+  .final {
+    text-align: center; padding: 64px 24px;
+    background: var(--dark); color: #e8e2d8; border-radius: 18px; margin-bottom: 72px;
+  }
+  .final h2 { font-size: 26px; margin-bottom: 8px; }
+  .final p { color: #a89f92; margin-bottom: 26px; font-size: 15px; }
+  footer { border-top: 1px solid var(--hairline); padding: 26px 0 40px; color: var(--muted); font-size: 13.5px; }
+  footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <img src="assets/knowbase-mark.png" alt="Knowbase">
+    <span class="name">Knowbase</span>
+    <span class="spacer"></span>
+    <a class="btn" href="https://github.com/young920/knowbase">GitHub</a>
+    <a class="btn btn-primary" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载 v0.1.0</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <img class="mark" src="assets/knowbase-mark.png" alt="">
+    <h1>Knowbase</h1>
+    <div class="tag">把来源变成可检索、可溯源、可产出的知识库</div>
+    <p class="sub">网页、文件、音视频、Git 仓库统统收进来;提问的每个回答都标注出处、点开核对原文;还能一键产出音频摘要、思维导图、报告和排版好的成品。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载安装包(Mac / Windows)</a>
+      <a class="btn" href="#how">三分钟装上 →</a>
+    </div>
+    <div class="shot"><img src="assets/knowbase-workspace.png" alt="Knowbase 工作台:左侧来源、中间问答、右侧产出"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec-title">一个库,走完从收集到产出</h2>
+    <p class="sec-sub">本地优先、数据不出机。模型随便换:云端 API 或本地 Ollama 都行。</p>
+    <div class="grid">
+      <div class="card"><div class="ic">📥</div><h3>收集来源</h3><p>拖文件、贴网址、连 Git 仓库、监听本地文件夹——网页、论文、音视频、代码,进来自动切分、向量化、可检索。</p></div>
+      <div class="card"><div class="ic">🔍</div><h3>提问与核对</h3><p>回答严格依据你的来源,逐条标注引用;点 [n] 先看切片摘要,再一键跳到原文高亮位置。</p></div>
+      <div class="card"><div class="ic">✍️</div><h3>富文本笔记</h3><p>顺手把答案存成笔记:标题、表格、任务清单、高亮、标注块,支持全屏和目录树。</p></div>
+      <div class="card"><div class="ic">🎙️</div><h3>工作台产出</h3><p>来源一键变音频摘要、视频摘要、思维导图、报告、数据表,自动排队生成。</p></div>
+      <div class="card"><div class="ic">🏭</div><h3>造纸局</h3><p>内置 18 种排版产线:一页纸、长文档、演示文稿、简历、小红书图文、架构图……直接出成品文件。</p></div>
+      <div class="card"><div class="ic">🧠</div><h3>模型自由</h3><p>回答模型、向量模型都能在设置里切换;本地模型离网可用,云端模型即填即用。</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-title">这些来源都能收</h2>
+    <p class="sec-sub"></p>
+    <div class="chips">
+      <span class="chip">PDF / Word / PPT / Excel</span><span class="chip">EPUB 电子书</span>
+      <span class="chip">网页 / 微信公众号</span><span class="chip">Bilibili</span><span class="chip">YouTube</span>
+      <span class="chip">播客与音频</span><span class="chip">视频文件</span><span class="chip">图片(OCR)</span>
+      <span class="chip">Git 仓库同步</span><span class="chip">本地文件夹监听</span><span class="chip">Markdown / 代码</span>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-title">长得也好看</h2>
+    <p class="sec-sub">米纸底色、墨黑文字、黄铜点缀;深夜里还有一套深色主题。</p>
+    <div class="duo">
+      <figure><img src="assets/knowbase-note-editor.png" alt="富文本笔记编辑器"><figcaption>笔记编辑器:目录树、全屏、表格与任务清单</figcaption></figure>
+      <figure><img src="assets/knowbase-workspace-dark.png" alt="深色模式"><figcaption>深色主题:同一套米纸美学,暗下来</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-title">三分钟装上</h2>
+    <p class="sec-sub">Mac 和 Windows 都是一条路子:装 Docker,跑脚本,开用。</p>
+    <div class="steps">
+      <div class="step"><h3>装 Docker Desktop</h3><p>免费。装完打开它,等鲸鱼图标/左下角变绿。</p></div>
+      <div class="step"><h3>下载解压安装包</h3><p>从 <a href="https://github.com/young920/knowbase/releases/tag/v0.1.0">Releases</a> 下载 zip,解压到一个固定位置。</p></div>
+      <div class="step"><h3>双击安装脚本</h3><p>Mac 双击 <code>install-mac.command</code>,Windows 右键 PowerShell 运行 <code>install-windows.ps1</code>。装完自动打开,用 <code>demo / demo1234</code> 登录。</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="final">
+    <h2>现在开始,把资料变成知识</h2>
+    <p>本地优先 · 引用可核对 · 产出即成品</p>
+    <a class="btn btn-primary" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载 Knowbase v0.1.0</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Knowbase</span>
+    <a href="https://github.com/young920/knowbase">GitHub 仓库</a>
+    <a href="https://github.com/young920/knowbase/releases">全部版本</a>
+    <a href="https://github.com/young920/knowbase/blob/main/install/%E5%AE%89%E8%A3%85%E8%AF%B4%E6%98%8E.md">安装说明</a>
+  </div>
+</footer>
+
+</body>
+</html>
