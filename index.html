@@ -5,222 +5,279 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knowbase — 把来源变成可检索、可溯源、可产出的知识库</title>
 <meta name="description" content="Knowbase 是本地优先的知识库:收集网页、文件、音视频、Git 仓库,提问带引用核对,一键产出摘要、思维导图、报告与排版成品。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #faf8f4;
-    --card: #fffdf9;
-    --ink: #262421;
-    --muted: #6b6257;
-    --hairline: #e7e1d6;
-    --brass: #f2c45a;
-    --bronze-from: #a5824c;
-    --bronze-to: #795125;
-    --dark: #1c1917;
+    --paper: #fdf9ef;
+    --ink: #2b2b2b;
+    --red: #e03131;
+    --blue: #4c7fd6;
+    --hl: #ffe066;
+    --sticky: #fff59d;
+    --green: #2f9e44;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    background: var(--paper);
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    line-height: 1.6;
+    font-family: 'Caveat', 'Ma Shan Zheng', 'PingFang SC', cursive;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(90deg, transparent 76px, rgba(224,49,49,.4) 76px, rgba(224,49,49,.4) 78px, transparent 78px),
+      repeating-linear-gradient(transparent, transparent 31px, rgba(96,144,220,.22) 31px, rgba(96,144,220,.22) 32px);
+    line-height: 1.75;
+    overflow-x: hidden;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 700px) {
+    body { background-image: repeating-linear-gradient(transparent, transparent 31px, rgba(96,144,220,.22) 31px, rgba(96,144,220,.22) 32px); }
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 26px 0 96px; }
+  @media (max-width: 700px) { .wrap { padding: 0 20px; } }
   a { color: inherit; }
 
+  /* 手绘边框:边框在伪元素上扭,文字保持清楚 */
+  .wobbly { position: relative; }
+  .wobbly::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    border: 2.5px solid var(--ink);
+    border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+    filter: url(#wobble);
+    background: rgba(255,255,255,.55);
+  }
+  .wobbly-alt::before { border-radius: 18px 225px 18px 255px / 255px 18px 225px 18px; }
+
   /* 顶栏 */
-  header {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(250, 248, 244, .88);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--hairline);
-  }
-  .nav { display: flex; align-items: center; gap: 10px; height: 60px; }
-  .nav img { width: 26px; height: 26px; object-fit: contain; }
-  .nav .name { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
-  .nav .spacer { flex: 1; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 18px; border-radius: 9px;
-    font-size: 14px; font-weight: 600; text-decoration: none;
-    border: 1px solid var(--hairline);
-    color: var(--ink); background: var(--card);
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(38,36,33,.08); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--brass), #e5b03e);
-    border-color: transparent; color: #2b230f;
-  }
+  header .wrap { display: flex; align-items: baseline; gap: 14px; padding-top: 20px; }
+  .brand { font-size: 30px; font-weight: 700; transform: rotate(-1.5deg); display: inline-flex; align-items: center; gap: 10px; }
+  .brand img { width: 34px; height: 34px; object-fit: contain; }
+  header nav { margin-left: auto; display: flex; gap: 26px; font-size: 21px; }
+  header nav a { text-decoration: none; }
+  header nav a:hover { color: var(--red); transform: rotate(-2deg); display: inline-block; }
 
   /* Hero */
-  .hero { text-align: center; padding: 88px 0 56px; }
-  .hero img.mark { width: 84px; height: 84px; object-fit: contain; }
-  .hero h1 { font-size: 44px; font-weight: 800; letter-spacing: .5px; margin: 18px 0 6px; }
-  .hero .tag {
-    font-size: 21px; font-weight: 600;
-    background: linear-gradient(120deg, var(--bronze-from), var(--bronze-to));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+  .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 30px; padding: 56px 0 30px; align-items: start; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+  h1 {
+    font-size: clamp(56px, 9vw, 96px);
+    line-height: 1.12; font-weight: 700;
+    transform: rotate(-1.8deg);
+    letter-spacing: 2px;
   }
-  .hero p.sub { max-width: 620px; margin: 18px auto 30px; color: var(--muted); font-size: 16px; }
-  .hero .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .hero .shot {
-    margin-top: 56px;
-    border: 1px solid var(--hairline); border-radius: 14px;
-    box-shadow: 0 24px 60px rgba(38,36,33,.12);
-    overflow: hidden;
+  h1 .red { color: var(--red); position: relative; white-space: nowrap; }
+  h1 .red svg { position: absolute; left: -4px; right: -4px; bottom: -14px; width: calc(100% + 8px); height: 20px; }
+  .hero .sub { font-size: 24px; max-width: 460px; margin: 34px 0 8px; transform: rotate(-.4deg); }
+  .cta-row { display: flex; align-items: center; gap: 6px; margin-top: 26px; flex-wrap: wrap; }
+  .blob-btn {
+    display: inline-block; text-decoration: none;
+    font-size: 27px; font-weight: 700; padding: 12px 30px;
+    background: var(--hl);
+    border: 3px solid var(--ink);
+    border-radius: 255px 25px 225px 25px / 25px 225px 25px 255px;
+    filter: url(#wobble);
+    transform: rotate(-1.2deg);
+    transition: transform .15s ease;
   }
-  .hero .shot img { display: block; width: 100%; }
+  .blob-btn:hover { transform: rotate(.6deg) scale(1.04); }
+  .arrow-note { display: flex; align-items: center; gap: 2px; color: var(--red); font-size: 23px; transform: rotate(-4deg); }
+  .hero .tiny { font-size: 19px; color: #6b6257; margin-top: 14px; }
+
+  /* 右侧:便利贴 + 涂鸦 */
+  .side { display: flex; flex-direction: column; gap: 42px; align-items: center; padding-top: 8px; }
+  .sticky {
+    background: var(--sticky);
+    width: 290px; padding: 26px 24px 22px;
+    transform: rotate(2.6deg);
+    box-shadow: 3px 6px 14px rgba(60,50,20,.22);
+    position: relative;
+    font-size: 22px; line-height: 1.9;
+  }
+  .sticky::before {
+    content: ''; position: absolute; top: -14px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+    width: 96px; height: 26px; background: rgba(255,255,255,.55);
+    border-left: 1px dashed rgba(0,0,0,.12); border-right: 1px dashed rgba(0,0,0,.12);
+  }
+  .sticky b { font-size: 24px; }
+  .sticky ol { list-style: none; }
+  .sticky ol li::before {
+    content: attr(data-n);
+    display: inline-flex; width: 26px; height: 26px; margin-right: 9px;
+    align-items: center; justify-content: center;
+    background: var(--ink); color: var(--sticky);
+    border-radius: 50% 45% 55% 48%;
+    font-size: 16px; font-family: 'Caveat', cursive;
+  }
+  .doodle { text-align: center; transform: rotate(1.2deg); }
+  .doodle svg { filter: url(#wobble2); }
+  .doodle figcaption { font-size: 20px; color: #6b6257; margin-top: 4px; }
 
   /* 区块 */
-  section { padding: 72px 0; }
-  .sec-title { text-align: center; font-size: 28px; font-weight: 750; }
-  .sec-sub { text-align: center; color: var(--muted); margin: 10px auto 44px; max-width: 560px; font-size: 15px; }
-
-  /* 功能卡 */
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } }
-  .card {
-    background: var(--card); border: 1px solid var(--hairline);
-    border-radius: 13px; padding: 22px;
+  section { padding: 64px 0 20px; }
+  h2 {
+    font-size: clamp(38px, 5.5vw, 52px); font-weight: 700;
+    transform: rotate(-1.4deg); margin-bottom: 6px;
   }
-  .card .ic { font-size: 22px; }
-  .card h3 { font-size: 16.5px; margin: 10px 0 6px; }
-  .card p { color: var(--muted); font-size: 14px; }
+  h2 .u { position: relative; }
+  .sec-sub { font-size: 22px; color: #6b6257; margin-bottom: 34px; transform: rotate(-.3deg); }
+  .squiggle { display: block; margin: 2px 0 0 2px; }
 
-  /* 来源 chips */
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 760px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { padding: 20px 22px; font-size: 20px; }
+  .card:nth-child(odd) { transform: rotate(-.7deg); }
+  .card:nth-child(even) { transform: rotate(.8deg); }
+  .card h3 { font-size: 27px; margin-bottom: 4px; }
+  .card p { color: #4b453d; font-size: 20px; line-height: 1.7; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 14px; max-width: 820px; }
   .chip {
-    padding: 7px 15px; border-radius: 999px; font-size: 13.5px;
-    background: var(--card); border: 1px solid var(--hairline); color: var(--ink);
+    padding: 6px 18px; font-size: 20px;
+    position: relative; transform: rotate(-1deg);
   }
+  .chip:nth-child(3n) { transform: rotate(1.3deg); }
+  .chip:nth-child(4n) { transform: rotate(-2deg); }
+  .chip::before { border-width: 2px; }
 
-  /* 截图双联 */
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
   @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
-  .duo figure {
-    border: 1px solid var(--hairline); border-radius: 13px; overflow: hidden; background: var(--card);
+  .photo { position: relative; padding: 12px 12px 6px; background: #fff; transform: rotate(-1.1deg); }
+  .photo:nth-child(2) { transform: rotate(1.3deg); }
+  .photo img { display: block; width: 100%; }
+  .photo figcaption { font-size: 20px; color: #6b6257; padding: 8px 4px 10px; text-align: center; }
+  .photo::before {
+    content: ''; position: absolute; top: -14px; left: 34px; z-index: 2;
+    width: 90px; height: 26px; transform: rotate(-4deg);
+    background: rgba(255,224,102,.75);
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
   }
-  .duo img { display: block; width: 100%; }
-  .duo figcaption { padding: 12px 16px; font-size: 13.5px; color: var(--muted); }
-
-  /* 安装步骤 */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
-  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
-  .step {
-    background: var(--card); border: 1px solid var(--hairline); border-radius: 13px; padding: 22px;
-    position: relative;
-  }
-  .step::before {
-    counter-increment: step; content: counter(step);
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 30px; height: 30px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--brass), #e5b03e);
-    color: #2b230f; font-weight: 700; font-size: 15px; margin-bottom: 12px;
-  }
-  .step h3 { font-size: 16px; margin-bottom: 6px; }
-  .step p { color: var(--muted); font-size: 14px; }
-  .step code {
-    background: var(--paper); border: 1px solid var(--hairline);
-    padding: 1px 7px; border-radius: 6px; font-size: 13px;
+  .photo::after {
+    content: ''; position: absolute; top: -12px; right: 40px; z-index: 2;
+    width: 80px; height: 24px; transform: rotate(3deg);
+    background: rgba(173,216,255,.7);
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
   }
 
-  /* 底部 CTA + footer */
-  .final {
-    text-align: center; padding: 64px 24px;
-    background: var(--dark); color: #e8e2d8; border-radius: 18px; margin-bottom: 72px;
-  }
-  .final h2 { font-size: 26px; margin-bottom: 8px; }
-  .final p { color: #a89f92; margin-bottom: 26px; font-size: 15px; }
-  footer { border-top: 1px solid var(--hairline); padding: 26px 0 40px; color: var(--muted); font-size: 13.5px; }
-  footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
-  footer a { text-decoration: none; }
-  footer a:hover { color: var(--ink); }
+  .final { text-align: center; padding: 70px 0 30px; }
+  .final h2 { transform: rotate(-1.6deg); }
+  footer { padding: 40px 0 50px; font-size: 19px; color: #6b6257; }
+  footer .wrap { display: flex; gap: 24px; flex-wrap: wrap; }
+  footer a { text-decoration: none; border-bottom: 2px dashed rgba(107,98,87,.5); }
+  footer a:hover { color: var(--red); }
 </style>
 </head>
 <body>
 
+<!-- 手绘抖边滤镜 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/></filter>
+  <filter id="wobble2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter>
+</svg>
+
 <header>
-  <div class="wrap nav">
-    <img src="assets/knowbase-mark.png" alt="Knowbase">
-    <span class="name">Knowbase</span>
-    <span class="spacer"></span>
-    <a class="btn" href="https://github.com/young920/knowbase">GitHub</a>
-    <a class="btn btn-primary" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载 v0.1.0</a>
+  <div class="wrap">
+    <span class="brand"><img src="assets/knowbase-mark.png" alt="">Knowbase</span>
+    <nav>
+      <a href="#feat">功能</a>
+      <a href="#shots">截图</a>
+      <a href="https://github.com/young920/knowbase">GitHub</a>
+    </nav>
   </div>
 </header>
 
-<section class="hero">
-  <div class="wrap">
-    <img class="mark" src="assets/knowbase-mark.png" alt="">
-    <h1>Knowbase</h1>
-    <div class="tag">把来源变成可检索、可溯源、可产出的知识库</div>
-    <p class="sub">网页、文件、音视频、Git 仓库统统收进来;提问的每个回答都标注出处、点开核对原文;还能一键产出音频摘要、思维导图、报告和排版好的成品。</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载安装包(Mac / Windows)</a>
-      <a class="btn" href="#how">三分钟装上 →</a>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>收进来,<br>问明白,<br><span class="red">产出去。<svg viewBox="0 0 220 20" preserveAspectRatio="none"><path d="M3 12 C 40 4, 80 18, 120 10 S 200 6, 217 12" fill="none" stroke="#e03131" stroke-width="4" stroke-linecap="round"/><path d="M10 16 C 60 10, 140 20, 212 14" fill="none" stroke="#e03131" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></svg></span></h1>
+      <p class="sub">网页、文件、音视频、Git 仓库统统收进一个库;提问的每个回答都标出处、点开核对原文;再一键变成摘要、思维导图、报告和排版好的成品。</p>
+      <div class="cta-row">
+        <a class="blob-btn" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载安装包 →</a>
+        <span class="arrow-note">
+          <svg width="74" height="46" viewBox="0 0 74 46" fill="none"><path d="M68 40 C 50 38, 30 32, 12 14" stroke="#e03131" stroke-width="3" stroke-linecap="round"/><path d="M20 12 L 10 12 L 13 22" stroke="#e03131" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          点这里,免费的!
+        </span>
+      </div>
+      <p class="tiny">Mac / Windows · 本地优先 · 数据不出你的电脑</p>
     </div>
-    <div class="shot"><img src="assets/knowbase-workspace.png" alt="Knowbase 工作台:左侧来源、中间问答、右侧产出"></div>
+
+    <div class="side">
+      <div class="sticky">
+        <b>三分钟装好 ↓</b>
+        <ol>
+          <li data-n="1">装 Docker Desktop</li>
+          <li data-n="2">下载解压安装包</li>
+          <li data-n="3">双击安装脚本!</li>
+        </ol>
+      </div>
+      <figure class="doodle">
+        <svg width="240" height="170" viewBox="0 0 240 170" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 150 L60 84 L120 44 L180 84 L180 150 Z"/>
+          <path d="M104 150 L104 112 L136 112 L136 150"/>
+          <path d="M52 88 L120 40 L188 88"/>
+          <circle cx="205" cy="36" r="15" stroke="#f0b429"/>
+          <g stroke="#f0b429"><path d="M205 12 L205 4"/><path d="M205 60 L205 68"/><path d="M181 36 L173 36"/><path d="M229 36 L237 36"/><path d="M188 19 L182 13"/><path d="M222 53 L228 59"/><path d="M222 19 L228 13"/><path d="M188 53 L182 59"/></g>
+          <path d="M40 150 L205 150"/>
+          <path d="M20 128 q6 -8 12 0 q6 8 12 0" stroke="#2f9e44"/>
+        </svg>
+        <figcaption>—— 本地优先,数据住在自己家里</figcaption>
+      </figure>
+    </div>
+  </div>
+</div>
+
+<section id="feat">
+  <div class="wrap">
+    <h2>一个库,从收集到产出</h2>
+    <svg class="squiggle" width="240" height="14" viewBox="0 0 240 14"><path d="M2 8 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#4c7fd6" stroke-width="3" stroke-linecap="round"/></svg>
+    <p class="sec-sub">回答模型、向量模型随便换:云端 API 或本地 Ollama 都行。</p>
+    <div class="grid">
+      <div class="card wobbly"><h3>📥 收集来源</h3><p>拖文件、贴网址、连 Git 仓库、监听本地文件夹——进来自动切分、向量化、可检索。</p></div>
+      <div class="card wobbly wobbly-alt"><h3>🔍 提问与核对</h3><p>回答严格依据你的来源,逐条标注引用;点 [n] 先看切片,再跳到原文高亮。</p></div>
+      <div class="card wobbly"><h3>✍️ 富文本笔记</h3><p>答案顺手存成笔记:标题、表格、任务清单、高亮、标注块,还有全屏和目录树。</p></div>
+      <div class="card wobbly wobbly-alt"><h3>🎙️ 工作台产出</h3><p>来源一键变音频摘要、视频摘要、思维导图、报告、数据表,自动排队生成。</p></div>
+      <div class="card wobbly"><h3>🏭 造纸局</h3><p>内置 18 种排版产线:一页纸、长文档、演示文稿、简历、小红书图文……直接出成品。</p></div>
+      <div class="card wobbly wobbly-alt"><h3>🧠 模型自由</h3><p>云端模型即填即用,本地模型离网可用;设置里点两下就切换。</p></div>
+    </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2 class="sec-title">一个库,走完从收集到产出</h2>
-    <p class="sec-sub">本地优先、数据不出机。模型随便换:云端 API 或本地 Ollama 都行。</p>
-    <div class="grid">
-      <div class="card"><div class="ic">📥</div><h3>收集来源</h3><p>拖文件、贴网址、连 Git 仓库、监听本地文件夹——网页、论文、音视频、代码,进来自动切分、向量化、可检索。</p></div>
-      <div class="card"><div class="ic">🔍</div><h3>提问与核对</h3><p>回答严格依据你的来源,逐条标注引用;点 [n] 先看切片摘要,再一键跳到原文高亮位置。</p></div>
-      <div class="card"><div class="ic">✍️</div><h3>富文本笔记</h3><p>顺手把答案存成笔记:标题、表格、任务清单、高亮、标注块,支持全屏和目录树。</p></div>
-      <div class="card"><div class="ic">🎙️</div><h3>工作台产出</h3><p>来源一键变音频摘要、视频摘要、思维导图、报告、数据表,自动排队生成。</p></div>
-      <div class="card"><div class="ic">🏭</div><h3>造纸局</h3><p>内置 18 种排版产线:一页纸、长文档、演示文稿、简历、小红书图文、架构图……直接出成品文件。</p></div>
-      <div class="card"><div class="ic">🧠</div><h3>模型自由</h3><p>回答模型、向量模型都能在设置里切换;本地模型离网可用,云端模型即填即用。</p></div>
-    </div>
-  </div>
-</section>
-
-<section style="padding-top:0">
-  <div class="wrap">
-    <h2 class="sec-title">这些来源都能收</h2>
+    <h2>这些都能收</h2>
+    <svg class="squiggle" width="200" height="14" viewBox="0 0 200 14"><path d="M2 8 q12 -10 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="#9775fa" stroke-width="3" stroke-linecap="round"/></svg>
     <p class="sec-sub"></p>
     <div class="chips">
-      <span class="chip">PDF / Word / PPT / Excel</span><span class="chip">EPUB 电子书</span>
-      <span class="chip">网页 / 微信公众号</span><span class="chip">Bilibili</span><span class="chip">YouTube</span>
-      <span class="chip">播客与音频</span><span class="chip">视频文件</span><span class="chip">图片(OCR)</span>
-      <span class="chip">Git 仓库同步</span><span class="chip">本地文件夹监听</span><span class="chip">Markdown / 代码</span>
+      <span class="chip wobbly">PDF / Word / PPT / Excel</span>
+      <span class="chip wobbly">EPUB 电子书</span>
+      <span class="chip wobbly">网页 / 公众号</span>
+      <span class="chip wobbly">Bilibili</span>
+      <span class="chip wobbly">YouTube</span>
+      <span class="chip wobbly">播客与音频</span>
+      <span class="chip wobbly">视频文件</span>
+      <span class="chip wobbly">图片 OCR</span>
+      <span class="chip wobbly">Git 仓库同步</span>
+      <span class="chip wobbly">本地文件夹监听</span>
+      <span class="chip wobbly">Markdown / 代码</span>
     </div>
   </div>
 </section>
 
-<section style="padding-top:0">
+<section id="shots">
   <div class="wrap">
-    <h2 class="sec-title">长得也好看</h2>
+    <h2>长这样</h2>
+    <svg class="squiggle" width="180" height="14" viewBox="0 0 180 14"><path d="M2 8 q12 -10 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="#2f9e44" stroke-width="3" stroke-linecap="round"/></svg>
     <p class="sec-sub">米纸底色、墨黑文字、黄铜点缀;深夜里还有一套深色主题。</p>
     <div class="duo">
-      <figure><img src="assets/knowbase-note-editor.png" alt="富文本笔记编辑器"><figcaption>笔记编辑器:目录树、全屏、表格与任务清单</figcaption></figure>
-      <figure><img src="assets/knowbase-workspace-dark.png" alt="深色模式"><figcaption>深色主题:同一套米纸美学,暗下来</figcaption></figure>
+      <figure class="photo"><img src="assets/knowbase-workspace.png" alt="Knowbase 工作台"><figcaption>工作台:左边来源,中间问答带出处,右边产出</figcaption></figure>
+      <figure class="photo"><img src="assets/knowbase-workspace-dark.png" alt="深色模式"><figcaption>深色主题,晚上用</figcaption></figure>
     </div>
   </div>
 </section>
 
-<section id="how" style="padding-top:0">
-  <div class="wrap">
-    <h2 class="sec-title">三分钟装上</h2>
-    <p class="sec-sub">Mac 和 Windows 都是一条路子:装 Docker,跑脚本,开用。</p>
-    <div class="steps">
-      <div class="step"><h3>装 Docker Desktop</h3><p>免费。装完打开它,等鲸鱼图标/左下角变绿。</p></div>
-      <div class="step"><h3>下载解压安装包</h3><p>从 <a href="https://github.com/young920/knowbase/releases/tag/v0.1.0">Releases</a> 下载 zip,解压到一个固定位置。</p></div>
-      <div class="step"><h3>双击安装脚本</h3><p>Mac 双击 <code>install-mac.command</code>,Windows 右键 PowerShell 运行 <code>install-windows.ps1</code>。装完自动打开,用 <code>demo / demo1234</code> 登录。</p></div>
-    </div>
-  </div>
-</section>
-
-<div class="wrap">
-  <div class="final">
-    <h2>现在开始,把资料变成知识</h2>
-    <p>本地优先 · 引用可核对 · 产出即成品</p>
-    <a class="btn btn-primary" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载 Knowbase v0.1.0</a>
-  </div>
+<div class="final">
+  <h2>把资料变成知识,现在开始</h2>
+  <p class="sec-sub" style="margin:8px 0 26px">装完用 <b>demo / demo1234</b> 登录就能逛</p>
+  <a class="blob-btn" href="https://github.com/young920/knowbase/releases/tag/v0.1.0">下载 Knowbase v0.1.0</a>
 </div>
 
 <footer>
